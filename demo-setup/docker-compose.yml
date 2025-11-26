@@ -1,0 +1,57 @@
+name: test-list-tasks
+
+services:
+  nats-server:
+    image: nats:latest
+    container_name: nats-server-container
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    command: "-js"
+
+  webserver:
+    image: nginx:latest
+    container_name: webserver-container
+    ports:
+      - "8080:80"
+
+  date-task:
+    image: localhost:5000/tes-date-task:1.0.0
+    container_name: date-container
+    profiles:
+      - worker
+
+  nats-publisher:
+    image: localhost:5000/tes-nats-publisher:0.0.1
+    container_name: nats-publisher-container
+    profiles:
+      - worker
+
+  ping-task:
+    image: localhost:5000/tes-ping-task:0.0.1
+    container_name: ping-container
+    profiles:
+      - worker
+
+  du-task:
+    image: localhost:5000/tes-du-task:0.0.0
+    container_name: du-container
+    profiles:
+      - worker
+
+  orchestrator:
+    image: localhost:5000/tes-orchestrator:0.0.4
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/workdir
+    working_dir: /workdir
+    command: 
+      # - "--fail-fast"
+      - date-task
+      - nats-publisher
+      - ping-task
+      - du-task
+    depends_on:
+      - webserver
+      - nats-server
+  

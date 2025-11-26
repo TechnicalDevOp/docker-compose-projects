@@ -1,0 +1,15 @@
+name: hello-world-setup
+services:
+  hello-world-app:
+    image: hello-world:latest
+    container_name: hello-world-container
+    profiles:
+      - app
+  orchestrator:
+    image: localhost:5000/tes-orchestrator:0.0.4
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/workdir
+    working_dir: /workdir
+    command: 
+      - hello-world-app
